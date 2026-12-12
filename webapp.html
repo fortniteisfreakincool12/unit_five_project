@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2eb">
+  <title>Steelers Hangman — Pittsburgh Word Game</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #111111;
+      --muted: #77725e;
+      --paper: #f4f0df;
+      --card: #fffdf2;
+      --line: #d9d1a7;
+      --green: #111111;
+      --green-dark: #000000;
+      --coral: #b89a2e;
+      --yellow: #ffb612;
+      --shadow: 0 18px 55px rgba(17, 17, 17, .14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(255, 182, 18, .22), transparent 28rem),
+        linear-gradient(135deg, rgba(17, 17, 17, .035) 25%, transparent 25%) 0 0 / 24px 24px,
+        var(--paper);
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    button { font: inherit; }
+
+    .page {
+      width: min(1050px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 34px 0 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 25px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      overflow: hidden;
+      border: 2px solid #111;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .brand-mark img {
+      display: block;
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+
+    .top-note {
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: .02em;
+    }
+
+    main {
+      overflow: hidden;
+      border: 1px solid rgba(231, 226, 216, .85);
+      border-radius: 25px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .intro {
+      padding: 34px 30px 25px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(32px, 5vw, 46px);
+      font-weight: 500;
+      letter-spacing: -.045em;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .game {
+      display: grid;
+      grid-template-columns: minmax(260px, .9fr) minmax(380px, 1.1fr);
+      gap: 34px;
+      padding: 27px 48px 45px;
+      border-top: 1px solid var(--line);
+    }
+
+    .drawing-panel {
+      display: flex;
+      min-height: 390px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 18px;
+      background:
+        linear-gradient(145deg, rgba(255, 182, 18, .18), transparent 55%),
+        #171717;
+    }
+
+    .drawing {
+      width: min(100%, 300px);
+      height: auto;
+      overflow: visible;
+    }
+
+    .gallows {
+      fill: none;
+      stroke: #d6cfae;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 6;
+    }
+
+    .person {
+      fill: none;
+      stroke: var(--yellow);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 5;
+    }
+
+    .part {
+      opacity: 0;
+      transition: opacity .25s ease, transform .25s ease;
+      transform: translateY(4px);
+    }
+    .part.visible { opacity: 1; transform: translateY(0); }
+
+    .game-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0;
+      text-align: center;
+    }
+
+    .status-row {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 31px;
+    }
+
+    .category {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .category::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--yellow);
+      content: "";
+    }
+
+    .mistakes {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .mistakes strong { color: var(--ink); }
+
+    .word {
+      display: flex;
+      width: 100%;
+      min-width: 0;
+      min-height: 49px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 9px 18px;
+      margin-bottom: 19px;
+    }
+
+    .word-token {
+      display: flex;
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 100%;
+      flex-wrap: nowrap;
+      gap: 9px;
+      white-space: nowrap;
+    }
+    .word-token.compact { gap: 3px; }
+
+    .letter-slot {
+      display: grid;
+      flex: 1 1 34px;
+      min-width: 0;
+      width: 34px;
+      height: 48px;
+      place-items: center;
+      border-bottom: 3px solid #c9c4b8;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: var(--slot-font-size, 28px);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .letter-slot.revealed { border-color: var(--green); }
+    .letter-slot.missed { color: var(--coral); }
+
+    .message {
+      min-height: 22px;
+      margin: 0 0 27px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .message.success { color: var(--green); font-weight: 700; }
+    .message.failure { color: var(--coral); font-weight: 700; }
+
+    .keyboard {
+      display: grid;
+      width: 100%;
+      grid-template-columns: repeat(7, minmax(34px, 1fr));
+      gap: 8px;
+    }
+
+    .key {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+    }
+
+    .key:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #9eb9ae;
+      background: #f3f8f5;
+    }
+    .key:focus-visible, .new-game:focus-visible {
+      outline: 3px solid rgba(47, 114, 93, .28);
+      outline-offset: 2px;
+    }
+    .key:disabled { cursor: default; opacity: .43; }
+    .key.correct { color: var(--green); border-color: #b8d2c5; background: #eff6f1; }
+    .key.wrong { color: var(--coral); background: #faf0ed; }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 23px;
+    }
+
+    .new-game {
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 10px;
+      color: #fff;
+      background: var(--green);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      transition: background .15s ease, transform .15s ease;
+    }
+    .new-game:hover { transform: translateY(-1px); background: var(--green-dark); }
+
+    .keyboard-hint { color: var(--muted); font-size: 11px; }
+    kbd {
+      padding: 2px 5px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #faf9f5;
+      font: inherit;
+    }
+
+    footer {
+      padding-top: 20px;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .page { width: min(560px, calc(100% - 28px)); padding-top: 20px; }
+      .topbar { margin-bottom: 17px; }
+      .top-note { font-size: 11px; }
+      .intro { padding: 27px 18px 21px; }
+      .game { grid-template-columns: 1fr; gap: 23px; padding: 20px 20px 30px; }
+      .drawing-panel { min-height: 245px; }
+      .drawing { width: 220px; }
+      .game-panel { padding: 4px 0 0; }
+      .status-row { margin-bottom: 23px; }
+      .keyboard { grid-template-columns: repeat(7, minmax(30px, 1fr)); gap: 6px; }
+      .key { min-height: 40px; }
+    }
+
+    @media (max-width: 390px) {
+      .page { width: calc(100% - 20px); }
+      .game { padding-right: 13px; padding-left: 13px; }
+      .keyboard { gap: 4px; }
+      .key { min-height: 37px; border-radius: 8px; }
+      .letter-slot { flex-basis: 28px; width: 28px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">
+          <img src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Pittsburgh_Steelers_logo.svg"
+               alt="Pittsburgh Steelers logo">
+        </span>
+        STEELERS WORD CLUB
+      </div>
+      <div class="top-note">Pittsburgh football history</div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <p class="eyebrow">Black &amp; Gold Edition</p>
+        <h1 id="title">Steelers Hangman</h1>
+        <p class="subtitle">Test your knowledge of Pittsburgh Steelers history.</p>
+      </section>
+
+      <section class="game" aria-label="Hangman game">
+        <div class="drawing-panel">
+          <svg class="drawing" viewBox="0 0 260 290" role="img" aria-label="Hangman drawing showing mistakes">
+            <path class="gallows" d="M37 265h186M75 265V35h105v32M75 82v20" />
+            <g class="person part" data-part="0"><circle cx="180" cy="91" r="25" /></g>
+            <g class="person part" data-part="1"><path d="M180 116v68" /></g>
+            <g class="person part" data-part="2"><path d="m180 132-32 31" /></g>
+            <g class="person part" data-part="3"><path d="m180 132 32 31" /></g>
+            <g class="person part" data-part="4"><path d="m180 184-29 39" /></g>
+            <g class="person part" data-part="5"><path d="m180 184 29 39" /></g>
+          </svg>
+        </div>
+
+        <div class="game-panel">
+          <div class="status-row">
+            <span class="category" id="category">Category</span>
+            <span class="mistakes"><strong id="mistakes">0</strong> / 6 misses</span>
+          </div>
+          <div class="word" id="word" aria-label="Hidden word"></div>
+          <p class="message" id="message" aria-live="polite">Pick a letter to get started.</p>
+          <div class="keyboard" id="keyboard" aria-label="Letter buttons"></div>
+          <div class="actions">
+            <button class="new-game" id="new-game" type="button">New word <span aria-hidden="true">↻</span></button>
+            <span class="keyboard-hint">or use your <kbd>A</kbd>–<kbd>Z</kbd> keys</span>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>Six wrong guesses. One black-and-gold victory.</footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const words = [
+        { word: "GARY ANDERSON", category: "Steelers Kickers" },
+        { word: "TERRIBLE TOWEL", category: "Steelers Tradition" },
+        { word: "IMMACULATE RECEPTION", category: "Legendary Plays" },
+        { word: "SIX SUPER BOWLS", category: "Championships" },
+        { word: "THE STEEL CURTAIN", category: "Team Identity" },
+        { word: "AC SHUTTLE", category: "Team History" },
+        { word: "ROCKY BLEIER", category: "Steelers Legend" },
+        { word: "FRANCO HARRIS", category: "Hall of Famers" },
+        { word: "HEINZ FIELD", category: "Pittsburgh Stadium" },
+        { word: "THREE RIVERS STADIUM", category: "Pittsburgh Stadium" },
+        { word: "CHUCK NOLL", category: "Steelers Coaches" },
+        { word: "MIKE TOMLIN", category: "Steelers Coaches" },
+        { word: "ART ROONEY", category: "Franchise Founders" },
+        { word: "MEAN JOE GREENE", category: "Steelers Legend" },
+        { word: "TROY POLAMALU", category: "Hall of Famers" },
+        { word: "BEN ROETHLISBERGER", category: "Steelers Quarterbacks" },
+        { word: "JEROME BETTIS", category: "Hall of Famers" },
+        { word: "HINES WARD", category: "Steelers Legends" },
+        { word: "LYNN SWANN", category: "Hall of Famers" },
+        { word: "JOHN STALLWORTH", category: "Hall of Famers" },
+        { word: "TERRY BRADSHAW", category: "Steelers Quarterbacks" },
+        { word: "JACK LAMBERT", category: "Steelers Legends" },
+        { word: "JACK HAM", category: "Steelers Legends" },
+        { word: "MEL BLOUNT", category: "Hall of Famers" },
+        { word: "JAMES HARRISON", category: "Steelers Legends" },
+        { word: "CAM HEYWARD", category: "Steelers Captains" },
+        { word: "TJ WATT", category: "Steelers Defense" },
+        { word: "LEVEON BELL", category: "Steelers Offense" },
+        { word: "ANTONIO BROWN", category: "Steelers Offense" },
+        { word: "KORDELL STEWART", category: "Steelers Quarterbacks" },
+        { word: "BILL COWHER", category: "Steelers Coaches" },
+        { word: "DAN ROONEY", category: "Franchise Founders" },
+        { word: "SUPER BOWL IX", category: "Championships" },
+        { word: "SUPER BOWL X", category: "Championships" },
+        { word: "SUPER BOWL XIII", category: "Championships" },
+        { word: "SUPER BOWL XIV", category: "Championships" },
+        { word: "SUPER BOWL XL", category: "Championships" },
+        { word: "STEELERS NATION", category: "Team Tradition" },
+        { word: "SIXBURGH", category: "Team Nickname" },
+        { word: "BLACK AND GOLD", category: "Team Colors" },
+        { word: "ROONEY RULE", category: "NFL History" },
+        { word: "AFC NORTH", category: "Division Rivals" },
+        { word: "PITTSBURGH", category: "Steel City" },
+        { word: "COACH NOLL", category: "Steelers Coaches" },
+        { word: "JOE GILLIAM", category: "Steelers History" },
+        { word: "DICK LEBEAU", category: "Steelers Coaches" },
+        { word: "THREE RIVERS", category: "Steel City" },
+        { word: "LAMBERT TROPHY", category: "Steelers History" }
+      ];
+      const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const maxMistakes = 6;
+      const wordNode = document.getElementById("word");
+      const keyboardNode = document.getElementById("keyboard");
+      const categoryNode = document.getElementById("category");
+      const mistakesNode = document.getElementById("mistakes");
+      const messageNode = document.getElementById("message");
+      const parts = Array.from(document.querySelectorAll(".part"));
+
+      let current;
+      let guessed;
+      let mistakes;
+      let finished;
+      let previousIndex = -1;
+
+      function chooseWord() {
+        let index = Math.floor(Math.random() * words.length);
+        if (words.length > 1 && index === previousIndex) {
+          index = (index + 1 + Math.floor(Math.random() * (words.length - 1))) % words.length;
+        }
+        previousIndex = index;
+        return words[index];
+      }
+
+      function renderWord() {
+        wordNode.replaceChildren();
+        for (const tokenWord of current.word.split(" ")) {
+          const token = document.createElement("span");
+          token.className = "word-token";
+          const preferredWidth = tokenWord.length * 34 + (tokenWord.length - 1) * 9;
+          if (preferredWidth > wordNode.clientWidth) {
+            token.classList.add("compact");
+            const slotWidth = (wordNode.clientWidth - (tokenWord.length - 1) * 3) / tokenWord.length;
+            token.style.setProperty("--slot-font-size", Math.max(12, slotWidth * .8) + "px");
+          }
+          for (const letter of tokenWord) {
+            const slot = document.createElement("span");
+            slot.className = "letter-slot";
+            if (guessed.has(letter) || finished) {
+              slot.textContent = letter;
+              slot.classList.add("revealed");
+              if (finished && mistakes >= maxMistakes && !guessed.has(letter)) {
+                slot.classList.add("missed");
+              }
+            } else {
+              slot.setAttribute("aria-label", "hidden letter");
+            }
+            token.appendChild(slot);
+          }
+          wordNode.appendChild(token);
+        }
+      }
+
+      function renderKeyboard() {
+        keyboardNode.replaceChildren();
+        for (const letter of alphabet) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "key";
+          button.textContent = letter;
+          button.setAttribute("aria-label", "Guess " + letter);
+          button.disabled = guessed.has(letter) || finished;
+          if (guessed.has(letter)) {
+            button.classList.add(current.word.includes(letter) ? "correct" : "wrong");
+          }
+          button.addEventListener("click", () => guess(letter));
+          keyboardNode.appendChild(button);
+        }
+      }
+
+      function render() {
+        categoryNode.textContent = current.category;
+        mistakesNode.textContent = String(mistakes);
+        parts.forEach((part, index) => part.classList.toggle("visible", index < mistakes));
+        renderWord();
+        renderKeyboard();
+      }
+
+      function guess(letter) {
+        if (finished || guessed.has(letter)) return;
+        guessed.add(letter);
+        if (!current.word.includes(letter)) mistakes += 1;
+
+        const won = Array.from(current.word).every(
+          character => character === " " || guessed.has(character)
+        );
+        if (won) {
+          finished = true;
+          messageNode.textContent = "Here we go! You found the Steelers answer.";
+          messageNode.className = "message success";
+        } else if (mistakes >= maxMistakes) {
+          finished = true;
+          messageNode.textContent = "Not quite — the answer was " + current.word + ".";
+          messageNode.className = "message failure";
+        } else if (current.word.includes(letter)) {
+          messageNode.textContent = "Good guess! Keep going.";
+          messageNode.className = "message";
+        } else {
+          const remaining = maxMistakes - mistakes;
+          messageNode.textContent = remaining + (remaining === 1 ? " guess left." : " guesses left.");
+          messageNode.className = "message";
+        }
+        render();
+      }
+
+      function newGame() {
+        current = chooseWord();
+        guessed = new Set();
+        mistakes = 0;
+        finished = false;
+        messageNode.textContent = "Pick a letter to get started.";
+        messageNode.className = "message";
+        render();
+      }
+
+      document.getElementById("new-game").addEventListener("click", newGame);
+      window.addEventListener("resize", renderWord);
+      document.addEventListener("keydown", event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+        const letter = event.key.toUpperCase();
+        if (letter.length === 1 && alphabet.includes(letter)) guess(letter);
+      });
+
+      newGame();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+body{
+    margin: 0;
+    padding: 32px;
+    font-family: Georgia, "Times New Roman", serif;
+    background-color: #8f969b;
+    background-image:
+        linear-gradient(100deg, rgba(255, 255, 255, .2), transparent 36%, rgba(41, 47, 50, .1) 58%, rgba(255, 255, 255, .12) 76%, transparent),
+        repeating-linear-gradient(89deg,
+            rgba(255, 255, 255, .11) 0,
+            rgba(255, 255, 255, .11) 1px,
+            rgba(67, 73, 76, .07) 2px,
+            transparent 4px,
+            rgba(255, 255, 255, .05) 6px,
+            transparent 9px);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+}
+
+.gold-text {
+    color: #b8860b;
+}
+
+h1 {
+    margin: 0 0 24px;
+    text-align: center;
+}
+
+.page-anchor {
+    margin: -12px 0 24px;
+    text-align: center;
+}
+
+.page-anchor a {
+    color: #b8860b;
+}
+
+.page-anchor .hangman-link {
+    color: #000;
+}
+
+.championships {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0;
+    list-style-position: inside;
+}
+
+.championship {
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, .55);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .28);
+}
+
+.championship-title {
+    display: inline-block;
+    vertical-align: baseline;
+}
+
+.championship h2 {
+    display: inline;
+    margin: 0;
+}
+
+.championship-score {
+    display: block;
+}
+
+.championship-score ul {
+    margin: 8px 0 14px;
+    padding-left: 1.25rem;
+}
+
+.championship-media {
+    display: grid;
+    gap: 14px;
+}
+
+.championship img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+.championship iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin: 0;
+    border: 0;
+    border-radius: 6px;
+}
+
+.tableau-embed {
+    max-width: 1000px;
+    margin: 40px auto 0;
+}
+
+.tableau-embed h2 {
+    margin: 0 0 16px;
+    text-align: center;
+}
+
+.tableau-embed iframe {
+    display: block;
+    width: 100%;
+    height: 800px;
+    border: 0;
+    background: #fff;
+}
+
+@media (max-width: 640px) {
+    body { padding: 20px; }
+    .championships { grid-template-columns: 1fr; gap: 16px; }
+    .tableau-embed iframe { height: 650px; }
+}
